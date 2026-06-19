@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Linear and Binary Search Animation</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      margin: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1f2937;
+    }
+
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      margin: 5px;
+    }
+
+    .main {
+      display: flex;
+      gap: 20px;
+    }
+
+    .left, .right {
+      width: 50%;
+      background-color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    }
+
+    .code-line {
+      font-family: Consolas, monospace;
+      padding: 8px;
+      margin: 3px 0;
+      border-radius: 6px;
+      background-color: #f1f5f9;
+      white-space: pre;
+    }
+
+    .active {
+      background-color: #fde68a;
+      border-left: 6px solid #f59e0b;
+      font-weight: bold;
+    }
+
+    .array {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 25px 0;
+      flex-wrap: wrap;
+    }
+
+    .cell {
+      text-align: center;
+    }
+
+    .index {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .box {
+      width: 55px;
+      height: 55px;
+      background-color: #93c5fd;
+      border: 2px solid #1d4ed8;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.4s ease;
+    }
+
+    .current {
+      background-color: #fcd34d;
+      border-color: #d97706;
+      transform: translateY(-10px);
+    }
+
+    .found {
+      background-color: #86efac;
+      border-color: #16a34a;
+      transform: scale(1.1);
+    }
+
+    .discarded {
+      background-color: #e5e7eb;
+      border-color: #94a3b8;
+      opacity: 0.55;
+    }
+
+    .range {
+      box-shadow: 0 0 0 4px #bfdbfe;
+    }
+
+    .variables {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .variables p {
+      margin: 8px 0;
+    }
+
+    .message {
+      background-color: #eef2ff;
+      border-left: 6px solid #4f46e5;
+      padding: 12px;
+      margin-top: 20px;
+      border-radius: 8px;
+      font-size: 17px;
+      min-height: 45px;
+    }
+
+    button {
+      padding: 10px 16px;
+      margin: 8px 5px 0 0;
+      border: none;
+      border-radius: 8px;
+      background-color: #2563eb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    .reset {
+      background-color: #dc2626;
+    }
+
+    .reset:hover {
+      background-color: #991b1b;
+    }
+
+    .target-box {
+      text-align: center;
+      background-color: #ede9fe;
+      border-left: 6px solid #7c3aed;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 18px;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #475569;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Linear Search and Binary Search Animation</h1>
+
+  <div class="controls">
+    <label><strong>Search Method:</strong></label>
+    <select id="method" onchange="resetAnimation()">
+      <option value="linear">Linear Search</option>
+      <option value="binary">Binary Search</option>
+    </select>
+
+    <label><strong>List:</strong></label>
+    <select id="listChoice" onchange="resetAnimation()">
+      <option value="10">10 elements</option>
+      <option value="11">11 elements</option>
+    </select>
+  </div>
+
+  <div class="main">
+
+    <div class="left">
+      <h2>Python Code</h2>
+      <div id="codeArea"></div>
+
+      <button onclick="nextStep()">Next Step</button>
+      <button onclick="autoPlay()">Auto Play</button>
+      <button class="reset" onclick="resetAnimation()">Reset</button>
+    </div>
+
+    <div class="right">
+      <h2>List and Variables</h2>
+
+      <div class="target-box">
+        <strong>Target:</strong> <span id="targetValue">-</span>
+      </div>
+
+      <div id="array" class="array"></div>
+
+      <div class="variables">
+        <p><strong>i:</strong> <span id="iValue">-</span></p>
+        <p><strong>low:</strong> <span id="lowValue">-</span></p>
+        <p><strong>high:</strong> <span id="highValue">-</span></p>
+        <p><strong>mid:</strong> <span id="midValue">-</span></p>
+        <p><strong>n[i]:</strong> <span id="niValue">-</span></p>
+        <p><strong>n[mid]:</strong> <span id="nmidValue">-</span></p>
+        <p><strong>checks:</strong> <span id="checksValue">-</span></p>
+        <p><strong>result:</strong> <span id="resultValue">-</span></p>
+      </div>
+
+      <div id="message" class="message">
+        Click Next Step to start.
+      </div>
+
+      <div id="note" class="note"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let steps = [];
+    let currentStep = 0;
+    let timer = null;
+
+    const list10 = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+    const list11 = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
+
+    const target10 = 18;
+    const target11 = 18;
+
+    function getMethod() {
+      return document.getElementById("method").value;
+    }
+
+    function getList() {
+      let choice = document.getElementById("listChoice").value;
+
+      if (choice === "10") {
+        return {
+          n: [...list10],
+          target: target10
+        };
+      } else {
+        return {
+          n: [...list11],
+          target: target11
+        };
+      }
+    }
+
+    function getCodeLines() {
+      let method = getMethod();
+
+      if (method === "linear") {
+        return [
+          "def linear_search(n, target):",
+          "    checks = 0",
+          "    for i in range(len(n)):",
+          "        checks = checks + 1",
+          "        if n[i] == target:",
+          "            return i, checks",
+          "    return -1, checks"
+        ];
+      } else {
+        return [
+          "def binary_search(n, target):",
+          "    low = 0",
+          "    high = len(n) - 1",
+          "    checks = 0",
+          "    while low <= high:",
+          "        checks = checks + 1",
+          "        mid = (low + high) // 2",
+          "        if n[mid] == target:",
+          "            return mid, checks",
+          "        elif n[mid] < target:",
+          "            low = mid + 1",
+          "        else:",
+          "            high = mid - 1",
+          "    return -1, checks"
+        ];
+      }
+    }
+
+    function drawCode() {
+      let codeArea = document.getElementById("codeArea");
+      codeArea.innerHTML = "";
+
+      let lines = getCodeLines();
+
+      for (let i = 0; i < lines.length; i++) {
+        let line = document.createElement("div");
+        line.className = "code-line";
+        line.id = "line" + i;
+        line.textContent = lines[i];
+        codeArea.appendChild(line);
+      }
+    }
+
+    function highlightLine(lineNumber) {
+      let lines = document.querySelectorAll(".code-line");
+
+      for (let line of lines) {
+        line.classList.remove("active");
+      }
+
+      let activeLine = document.getElementById("line" + lineNumber);
+
+      if (activeLine) {
+        activeLine.classList.add("active");
+      }
+    }
+
+    function buildLinearSteps() {
+      steps = [];
+
+      let data = getList();
+      let n = data.n;
+      let target = data.target;
+
+      let checks = 0;
+      let discarded = [];
+
+      steps.push({
+        line: 0,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: "-",
+        high: "-",
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: -1,
+        rangeEnd: -1,
+        message: "Linear Search starts. It checks values one by one from the beginning."
+      });
+
+      steps.push({
+        line: 1,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: "-",
+        high: "-",
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: -1,
+        rangeEnd: -1,
+        message: "checks is set to 0."
+      });
+
+      for (let i = 0; i < n.length; i++) {
+        steps.push({
+          line: 2,
+          n: [...n],
+          target: target,
+          i: i,
+          low: "-",
+          high: "-",
+          mid: "-",
+          ni: "-",
+          nmid: "-",
+          checks: checks,
+          result: "-",
+          current: [i],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: -1,
+          rangeEnd: -1,
+          message: "The loop moves to index i = " + i + "."
+        });
+
+        checks = checks + 1;
+
+        steps.push({
+          line: 3,
+          n: [...n],
+          target: target,
+          i: i,
+          low: "-",
+          high: "-",
+          mid: "-",
+          ni: n[i],
+          nmid: "-",
+          checks: checks,
+          result: "-",
+          current: [i],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: -1,
+          rangeEnd: -1,
+          message: "checks increases to " + checks + "."
+        });
+
+        steps.push({
+          line: 4,
+          n: [...n],
+          target: target,
+          i: i,
+          low: "-",
+          high: "-",
+          mid: "-",
+          ni: n[i],
+          nmid: "-",
+          checks: checks,
+          result: "-",
+          current: [i],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: -1,
+          rangeEnd: -1,
+          message: "Compare n[i] with target."
+        });
+
+        if (n[i] === target) {
+          steps.push({
+            line: 5,
+            n: [...n],
+            target: target,
+            i: i,
+            low: "-",
+            high: "-",
+            mid: "-",
+            ni: n[i],
+            nmid: "-",
+            checks: checks,
+            result: i,
+            current: [],
+            found: [i],
+            discarded: [...discarded],
+            rangeStart: -1,
+            rangeEnd: -1,
+            message: "Target found at index " + i + ". Return i and checks."
+          });
+
+          return;
+        } else {
+          discarded.push(i);
+        }
+      }
+
+      steps.push({
+        line: 6,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: "-",
+        high: "-",
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: checks,
+        result: -1,
+        current: [],
+        found: [],
+        discarded: [...discarded],
+        rangeStart: -1,
+        rangeEnd: -1,
+        message: "Target was not found. Return -1 and checks."
+      });
+    }
+
+    function buildBinarySteps() {
+      steps = [];
+
+      let data = getList();
+      let n = data.n;
+      let target = data.target;
+
+      let low = 0;
+      let high = n.length - 1;
+      let checks = 0;
+      let discarded = [];
+
+      steps.push({
+        line: 0,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: "-",
+        high: "-",
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: 0,
+        rangeEnd: n.length - 1,
+        message: "Binary Search starts. The list must be sorted."
+      });
+
+      steps.push({
+        line: 1,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: low,
+        high: "-",
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: low,
+        rangeEnd: high,
+        message: "low is set to 0."
+      });
+
+      steps.push({
+        line: 2,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: low,
+        high: high,
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: low,
+        rangeEnd: high,
+        message: "high is set to the last index."
+      });
+
+      steps.push({
+        line: 3,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: low,
+        high: high,
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: 0,
+        result: "-",
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: low,
+        rangeEnd: high,
+        message: "checks is set to 0."
+      });
+
+      while (low <= high) {
+        steps.push({
+          line: 4,
+          n: [...n],
+          target: target,
+          i: "-",
+          low: low,
+          high: high,
+          mid: "-",
+          ni: "-",
+          nmid: "-",
+          checks: checks,
+          result: "-",
+          current: [],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: low,
+          rangeEnd: high,
+          message: "There is still a valid search area because low <= high."
+        });
+
+        checks = checks + 1;
+
+        steps.push({
+          line: 5,
+          n: [...n],
+          target: target,
+          i: "-",
+          low: low,
+          high: high,
+          mid: "-",
+          ni: "-",
+          nmid: "-",
+          checks: checks,
+          result: "-",
+          current: [],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: low,
+          rangeEnd: high,
+          message: "checks increases to " + checks + "."
+        });
+
+        let mid = Math.floor((low + high) / 2);
+
+        steps.push({
+          line: 6,
+          n: [...n],
+          target: target,
+          i: "-",
+          low: low,
+          high: high,
+          mid: mid,
+          ni: "-",
+          nmid: n[mid],
+          checks: checks,
+          result: "-",
+          current: [mid],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: low,
+          rangeEnd: high,
+          message: "mid is calculated using (low + high) // 2."
+        });
+
+        steps.push({
+          line: 7,
+          n: [...n],
+          target: target,
+          i: "-",
+          low: low,
+          high: high,
+          mid: mid,
+          ni: "-",
+          nmid: n[mid],
+          checks: checks,
+          result: "-",
+          current: [mid],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: low,
+          rangeEnd: high,
+          message: "Check if n[mid] is equal to the target."
+        });
+
+        if (n[mid] === target) {
+          steps.push({
+            line: 8,
+            n: [...n],
+            target: target,
+            i: "-",
+            low: low,
+            high: high,
+            mid: mid,
+            ni: "-",
+            nmid: n[mid],
+            checks: checks,
+            result: mid,
+            current: [],
+            found: [mid],
+            discarded: [...discarded],
+            rangeStart: low,
+            rangeEnd: high,
+            message: "Target found at index " + mid + ". Return mid and checks."
+          });
+
+          return;
+        }
+
+        steps.push({
+          line: 9,
+          n: [...n],
+          target: target,
+          i: "-",
+          low: low,
+          high: high,
+          mid: mid,
+          ni: "-",
+          nmid: n[mid],
+          checks: checks,
+          result: "-",
+          current: [mid],
+          found: [],
+          discarded: [...discarded],
+          rangeStart: low,
+          rangeEnd: high,
+          message: "Check if n[mid] is smaller than target."
+        });
+
+        if (n[mid] < target) {
+          for (let x = low; x <= mid; x++) {
+            if (!discarded.includes(x)) {
+              discarded.push(x);
+            }
+          }
+
+          low = mid + 1;
+
+          steps.push({
+            line: 10,
+            n: [...n],
+            target: target,
+            i: "-",
+            low: low,
+            high: high,
+            mid: mid,
+            ni: "-",
+            nmid: n[mid],
+            checks: checks,
+            result: "-",
+            current: [],
+            found: [],
+            discarded: [...discarded],
+            rangeStart: low,
+            rangeEnd: high,
+            message: "Target is bigger, so low becomes mid + 1. The left half is removed."
+          });
+        } else {
+          steps.push({
+            line: 11,
+            n: [...n],
+            target: target,
+            i: "-",
+            low: low,
+            high: high,
+            mid: mid,
+            ni: "-",
+            nmid: n[mid],
+            checks: checks,
+            result: "-",
+            current: [mid],
+            found: [],
+            discarded: [...discarded],
+            rangeStart: low,
+            rangeEnd: high,
+            message: "n[mid] is not smaller. So the target must be on the left side."
+          });
+
+          for (let x = mid; x <= high; x++) {
+            if (!discarded.includes(x)) {
+              discarded.push(x);
+            }
+          }
+
+          high = mid - 1;
+
+          steps.push({
+            line: 12,
+            n: [...n],
+            target: target,
+            i: "-",
+            low: low,
+            high: high,
+            mid: mid,
+            ni: "-",
+            nmid: n[mid],
+            checks: checks,
+            result: "-",
+            current: [],
+            found: [],
+            discarded: [...discarded],
+            rangeStart: low,
+            rangeEnd: high,
+            message: "Target is smaller, so high becomes mid - 1. The right half is removed."
+          });
+        }
+      }
+
+      steps.push({
+        line: 13,
+        n: [...n],
+        target: target,
+        i: "-",
+        low: low,
+        high: high,
+        mid: "-",
+        ni: "-",
+        nmid: "-",
+        checks: checks,
+        result: -1,
+        current: [],
+        found: [],
+        discarded: [...discarded],
+        rangeStart: -1,
+        rangeEnd: -1,
+        message: "The search area is empty. Target was not found. Return -1 and checks."
+      });
+    }
+
+    function buildSteps() {
+      let method = getMethod();
+
+      if (method === "linear") {
+        buildLinearSteps();
+      } else {
+        buildBinarySteps();
+      }
+    }
+
+    function drawArray(step) {
+      let arrayDiv = document.getElementById("array");
+      arrayDiv.innerHTML = "";
+
+      for (let index = 0; index < step.n.length; index++) {
+        let cell = document.createElement("div");
+        cell.className = "cell";
+
+        let indexLabel = document.createElement("div");
+        indexLabel.className = "index";
+        indexLabel.textContent = index;
+
+        let box = document.createElement("div");
+        box.className = "box";
+        box.textContent = step.n[index];
+
+        if (step.rangeStart !== -1 && index >= step.rangeStart && index <= step.rangeEnd) {
+          box.classList.add("range");
+        }
+
+        if (step.discarded.includes(index)) {
+          box.classList.add("discarded");
+        }
+
+        if (step.current.includes(index)) {
+          box.classList.add("current");
+        }
+
+        if (step.found.includes(index)) {
+          box.classList.add("found");
+        }
+
+        cell.appendChild(indexLabel);
+        cell.appendChild(box);
+        arrayDiv.appendChild(cell);
+      }
+    }
+
+    function showStep(step) {
+      highlightLine(step.line);
+      drawArray(step);
+
+      document.getElementById("targetValue").textContent = step.target;
+      document.getElementById("iValue").textContent = step.i;
+      document.getElementById("lowValue").textContent = step.low;
+      document.getElementById("highValue").textContent = step.high;
+      document.getElementById("midValue").textContent = step.mid;
+      document.getElementById("niValue").textContent = step.ni;
+      document.getElementById("nmidValue").textContent = step.nmid;
+      document.getElementById("checksValue").textContent = step.checks;
+      document.getElementById("resultValue").textContent = step.result;
+      document.getElementById("message").textContent = step.message;
+
+      let method = getMethod();
+
+      if (method === "linear") {
+        document.getElementById("note").textContent =
+          "Linear Search works on sorted or unsorted lists. Worst-case complexity: O(n).";
+      } else {
+        document.getElementById("note").textContent =
+          "Binary Search only works on sorted lists. Worst-case complexity: O(log n).";
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < steps.length) {
+        showStep(steps[currentStep]);
+        currentStep = currentStep + 1;
+      }
+    }
+
+    function autoPlay() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+        return;
+      }
+
+      timer = setInterval(function() {
+        if (currentStep < steps.length) {
+          nextStep();
+        } else {
+          clearInterval(timer);
+          timer = null;
+        }
+      }, 1000);
+    }
+
+    function resetAnimation() {
+      clearInterval(timer);
+      timer = null;
+      currentStep = 0;
+
+      drawCode();
+      buildSteps();
+
+      let data = getList();
+
+      drawArray({
+        n: data.n,
+        current: [],
+        found: [],
+        discarded: [],
+        rangeStart: getMethod() === "binary" ? 0 : -1,
+        rangeEnd: getMethod() === "binary" ? data.n.length - 1 : -1
+      });
+
+      document.getElementById("targetValue").textContent = data.target;
+      document.getElementById("iValue").textContent = "-";
+      document.getElementById("lowValue").textContent = "-";
+      document.getElementById("highValue").textContent = "-";
+      document.getElementById("midValue").textContent = "-";
+      document.getElementById("niValue").textContent = "-";
+      document.getElementById("nmidValue").textContent = "-";
+      document.getElementById("checksValue").textContent = "-";
+      document.getElementById("resultValue").textContent = "-";
+      document.getElementById("message").textContent = "Click Next Step to start.";
+
+      if (getMethod() === "linear") {
+        document.getElementById("note").textContent =
+          "Linear Search checks values one by one.";
+      } else {
+        document.getElementById("note").textContent =
+          "Binary Search checks the middle and removes half the search area.";
+      }
+    }
+
+    resetAnimation();
+  </script>
+
+</body>
+</html>
